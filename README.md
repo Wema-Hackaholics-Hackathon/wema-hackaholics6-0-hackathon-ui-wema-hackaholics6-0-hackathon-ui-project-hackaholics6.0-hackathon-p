@@ -4,9 +4,6 @@
 
 - Abdulmumeen Ibrahim Adebayo
 - Abdulrasheed Ibrahim
-- [Name 3]
-- [Name 4]
-- [Name 5]
 
 ---
 
@@ -14,61 +11,107 @@
 
 - **Live Application:** [Link to your deployed Vercel/Netlify/Render URL]
 - **Backend API:** [Link to your live backend API endpoint URL, if separate]
-- **Recorded Demo:** [Link to your recorded demo explaining how your solution works using Loom].
+- **Recorded Demo:** https://www.loom.com/share/ebf27213b860471982500b34532482d0.
 
 ---
 
 ## 🎯 The Problem
 
-_Which "How Might We..." question from the challenge brief are you tackling? Show the format by providing an example below._
+### Problem Statement
 
-> **Example:** How might we help busy people organize their daily tasks more effectively?
+The challenge in modern digital banking is the slow, reactive nature of measuring customer satisfaction. Traditional methods, such as manually calculating CSAT and NPS scores, mean that insights arrive long after the customer's experience has passed. This puts companies in a position where they are always looking in the rearview mirror, unable to respond to customer feedback in real-time.
 
-## ✨ Our Solution
+This project addresses this core problem by building an intelligent, real-time system that provides a "live pulse" of the customer experience, enabling immediate, data-driven action.
 
-_Provide a short, high-level description of your project. What is your unique idea? What does it do? How does it solve the problem?_
+> **Example:** Online service companies often launch new features and updates without a clear, real-time mechanism for user feedback. This leaves them guessing about user sentiment and unable to respond directly to customer issues, resulting in a disconnected and inefficient feedback loop
 
-**Example:**
-"Our project, 'TaskMaster,' is a clean and simple to-do list application. It allows users to add tasks, mark them as complete, and sort them by priority. The goal is to provide a straightforward tool to help users stay organized."
+### ✨ Our Solution
 
----
+ARAT Feedback is an integrated feedback platform that provides a real-time listening channel. By collecting instant user reactions and using an AI engine to analyze sentiment, ARAT Feedback gives product teams a direct view into how new features are being received. It then goes one step further by providing a powerful reply system that allows administrators to send direct email replies to users from the dashboard, creating a proactive, closed-loop feedback system.
 
 ## 🛠️ Tech Stack
 
 _List the major technologies, frameworks, and platforms you used to build your project._
 
-- **Frontend:** (e.g., React, Next.js, Tailwind CSS)
-- **Backend:** (e.g., Node.js with Serverless Functions on Vercel)
-- **Database:** (e.g., PostgreSQL via Supabase)
-- **Deployment:** (e.g., Vercel)
-- **AI/APIs:** (e.g., Google Gemini API)
+- **Frontend:** Next.js (App Router), Tailwind CSS, shadcn/ui, Recharts
+- **Backend:** Express.js, Node.js, Socket.IO, `bcryptjs`, `jsonwebtoken`
+- **Database:** MySQL
+- **Deployment:** Verce, Render
+- **AI/APIs:** EmailJS (for email replies), AI-Simulated Engine (for sentiment and replies)
 
 ---
 
 ## ⚙️ How to Set Up and Run Locally (Optional)
 
-_Briefly explain the steps to get your project running on a local machine._
+### ⚙️ How to Set Up and Run Locally
 
-**Example:**
+Follow these steps to get the project running on your local machine.
 
-1.  Clone the repository:
+#### 1. Backend Setup
+
+1.  Navigate to your backend project directory.
+2.  Install the required dependencies:
     ```bash
-    git clone [your-repo-link]
+    npm install express socket.io mysql2 dotenv bcryptjs jsonwebtoken
     ```
-2.  Navigate to the project directory:
+3.  Set up your MySQL database by running the following SQL queries in your MySQL client:
+
+    ```sql
+    -- Create the users table
+    CREATE TABLE `users` (
+      `id` int NOT NULL AUTO_INCREMENT,
+      `username` varchar(255) NOT NULL UNIQUE,
+      `email` varchar(255) NOT NULL UNIQUE,
+      `password` varchar(255) NOT NULL,
+      `country` varchar(255) NULL,
+      `role` varchar(50) NOT NULL DEFAULT 'user',
+      `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (`id`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    -- Create the feedback table
+    CREATE TABLE `feedback` (
+      `id` int NOT NULL AUTO_INCREMENT,
+      `customer_id` int NOT NULL,
+      `feedback_text` text NOT NULL,
+      `rating` int DEFAULT NULL,
+      `sentiment` varchar(50) DEFAULT NULL,
+      `timestamp` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (`id`),
+      FOREIGN KEY (`customer_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ```
+
+4.  Create a `.env` file in the backend root directory and add your database credentials and JWT secret:
+    ```
+    DB_HOST=localhost
+    DB_USER=your_mysql_username
+    DB_PASSWORD=your_mysql_password
+    DB_DATABASE=your_database_name
+    PORT=3000
+    JWT_SECRET=a_long_and_complex_secret_key_for_jwt
+    ```
+5.  Start the backend server:
     ```bash
-    cd [project-directory]
+    npm start
     ```
-3.  Install dependencies:
+
+#### 2. Frontend Setup
+
+1.  Navigate to your Next.js project directory.
+2.  Install dependencies:
     ```bash
-    npm install
+    npm install emailjs-com socket.io-client shadcn-ui recharts lucide-react sonner
     ```
-4.  Create a `.env.local` file and add the necessary environment variables:
+3.  Set up the shadcn/ui components needed for the project:
+    ```bash
+    npx shadcn-ui@latest add card button progress badge dialog dropdown-menu input label textarea
     ```
-    DATABASE_URL=...
-    API_KEY=...
+4.  Create a `.env.local` file in the frontend root directory for any environment variables (e.g., your EmailJS credentials).
     ```
-5.  Run the development server:
+    NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=YOUR_PUBLIC_KEY
+    ```
+5.  Start the frontend development server:
     ```bash
     npm run dev
     ```
